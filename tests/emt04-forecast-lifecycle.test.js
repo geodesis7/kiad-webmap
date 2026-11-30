@@ -147,3 +147,16 @@ test("dashboard portfolio renders the lifecycle row from the API envelope", () =
     assert.match(html, /data-dashboard-tunnel-id="1011"/u);
     assert.match(html, /Güncel tahmin oluşturulamadı.*tarihsel tahmin/u);
 });
+
+test("source age shows the warning and labels saved values historical in both surfaces", () => {
+    const response = { ...stale, candidate_status: "VERIFIED", forecast_state: "STALE_SOURCE_DATA" };
+    for (const render of renderers) {
+        const html = render(response);
+        assertForecastValues(html);
+        assert.match(html, /Kaynak veri güncel değil.*Son doğrulanmış tarihsel tahmin · Kaynak tarihi 25\.11\.2026/u);
+        assert.doesNotMatch(html, /doğrulama bekliyor/u);
+        const empty = render({ ...response, candidate_status: "NO_CANDIDATE", last_verified_forecast: null });
+        assert.match(empty, /Kaynak veri güncel değil.*Doğrulanmış tahmin bulunmuyor/u);
+        assert.doesNotMatch(empty, /2027|m\/gün|tarihsel tahmin/u);
+    }
+});

@@ -68,7 +68,7 @@ function getTunnelForecastPresentation(response) {
     } else if (pending) {
         notice = "Güncel kaynak doğrulama bekliyor.";
     } else if (freshness_status === "STALE") {
-        notice = "Tahmin güncel değil.";
+        notice = response.forecast_state === "STALE_SOURCE_DATA" ? "Kaynak veri güncel değil." : "Tahmin güncel değil.";
     } else {
         notice = "Henüz güncel tahmin yok.";
     }
