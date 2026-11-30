@@ -84,6 +84,19 @@ function getTunnelForecastPresentation(response) {
     const sourceDate = formatTunnelForecastDate(
         response.last_verified_source_synced_at ?? forecast.source_synced_at ?? forecast.data_as_of
     );
+    const finish = forecast.estimated_finish_date;
+    const date = typeof finish === "string" ? new Date(finish) : null;
+    const hasHistoricalEstimate = isTunnelForecastAvailable(forecast)
+        && Number.isFinite(date?.getTime()) && date.toISOString().slice(0, 10) === finish;
+    if (!hasHistoricalEstimate) {
+        return {
+            forecast: null,
+            notice,
+            sourceLabel: sourceDate === "—" ? "" : `Son doğrulanmış kaynak tarihi ${sourceDate}`,
+            technicalNote
+        };
+    }
+
     return {
         forecast,
         notice,

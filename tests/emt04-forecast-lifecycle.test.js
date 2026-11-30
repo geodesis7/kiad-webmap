@@ -160,3 +160,20 @@ test("source age shows the warning and labels saved values historical in both su
         assert.doesNotMatch(empty, /2027|m\/gün|tarihsel tahmin/u);
     }
 });
+
+test("saved records without a valid available finish only render the source warning and date", () => {
+    const response = { ...stale, candidate_status: "VERIFIED", forecast_state: "STALE_SOURCE_DATA" };
+    for (const saved of [
+        { ...verified, forecast_state: "STALE_SOURCE_DATA", estimated_finish_date: null },
+        { ...verified, estimated_finish_date: null },
+        { ...verified, estimated_finish_date: "2029-02-30" },
+        { ...verified, forecast_state: "STALE_SOURCE_DATA" }
+    ]) {
+        for (const render of renderers) {
+            const html = render({ ...response, last_verified_forecast: saved });
+            assert.equal((html.match(/Kaynak veri güncel değil/gu) || []).length, 1);
+            assert.match(html, /Son doğrulanmış kaynak tarihi 25\.11\.2026/u);
+            assert.doesNotMatch(html, /tarihsel tahmin|2027|m\/gün/u);
+        }
+    }
+});
